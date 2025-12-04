@@ -1,0 +1,1056 @@
+<?php
+// =============================================================================
+// PHP CONTACT FORM PROCESSOR - SERVER SIDE
+// =============================================================================
+// STRUCTURE: Server-side script that runs before HTML is sent to browser
+// FUNCTION: Processes form submission, validates input, sends email
+$contactStatus = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_form'])) {
+    // STRUCTURE: Input sanitization using trim() and null coalescing
+    // FUNCTION: Clean user input to prevent errors and security issues
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+
+    // STRUCTURE: Validation chain with filter_var for email
+    // FUNCTION: Ensure all fields are filled and email format is valid
+    if ($name && filter_var($email, FILTER_VALIDATE_EMAIL) && $message) {
+        $to = 'your.email@example.com'; // STRUCTURE: Email recipient
+        $subject = 'New inquiry from portfolio contact form'; // FUNCTION: Email subject line
+        $body = "Name: $name\nEmail: $email\n\nMessage:\n$message\n"; // STRUCTURE: Email body template
+        $headers = "From: noreply@yourdomain.com\r\nReply-To: $email\r\n"; // FUNCTION: Email headers for proper routing
+        
+        // STRUCTURE: Email sending attempt with error suppression
+        // FUNCTION: Try to send email and track success/failure status
+        if (@mail($to, $subject, $body, $headers)) {
+            $contactStatus = 'success'; // STATUS: Email sent successfully
+        } else {
+            $contactStatus = 'error'; // STATUS: Email failed to send
+        }
+    } else {
+        $contactStatus = 'invalid'; // STATUS: Form validation failed
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================================================================= -->
+    <!-- DOCUMENT HEAD - METADATA AND EXTERNAL RESOURCES -->
+    <!-- ============================================================================= -->
+    <meta charset="UTF-8"> <!-- STRUCTURE: Character encoding declaration -->
+    <!-- FUNCTION: Supports special characters and international text -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <!-- STRUCTURE: Viewport meta tag -->
+    <!-- FUNCTION: Ensures proper responsive rendering on mobile devices -->
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+    <!-- STRUCTURE: External CSS library from CDN -->
+    <!-- FUNCTION: Provides vector icons for UI elements (social media, buttons, etc.) -->
+    
+    <title>Laarni Portfolio</title> <!-- STRUCTURE: Browser tab title -->
+    <!-- FUNCTION: Identifies page in browser tabs and bookmarks -->
+    
+    <link rel="stylesheet" href="style.css"> <!-- STRUCTURE: Main stylesheet -->
+    <!-- FUNCTION: Contains all custom CSS for layout, colors, animations -->
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
+    <!-- STRUCTURE: External tool icons library -->
+    <!-- FUNCTION: Provides branded logos for development tools and technologies -->
+    
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <!-- STRUCTURE: Animate On Scroll library -->
+    <!-- FUNCTION: Provides scroll-triggered animations for page elements -->
+</head>
+<body>
+    <!-- ============================================================================= -->
+    <!-- NAVIGATION SYSTEM - FIXED HEADER -->
+    <!-- ============================================================================= -->
+    <nav>
+        <!-- STRUCTURE: Fixed position navigation bar -->
+        <!-- FUNCTION: Always visible menu for easy section navigation -->
+        <div class="nav-container">
+            <!-- STRUCTURE: Flexbox container for logo and links -->
+            <!-- FUNCTION: Spaces elements evenly across navigation bar -->
+            <div class="logo" data-aos="zoom-in" data-aos-duration="1000">
+                <!-- STRUCTURE: Brand logo container with AOS animation -->
+                <!-- FUNCTION: Personal branding with entrance animation -->
+                <span>L. Nacario</span> <!-- CONTENT: Personal brand name -->
+            </div>
+            <div class="links">
+                <!-- STRUCTURE: Desktop navigation links container -->
+                <!-- FUNCTION: Horizontal menu for section navigation -->
+                <div class="link" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="100">
+                    <a href="#home">Home</a> <!-- STRUCTURE: Anchor link to section -->
+                    <!-- FUNCTION: Smooth scroll to home section with staggered animation -->
+                </div>
+                <div class="link" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
+                    <a href="#about">About</a> <!-- STRUCTURE: Sequential animation delay -->
+                    <!-- FUNCTION: Creates cascading animation effect for menu items -->
+                </div>
+                <div class="link" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
+                    <a href="#skills">Skills</a>
+                </div>
+                <div class="link" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="400">
+                    <a href="#projects">Projects</a>
+                </div>
+                <div class="link" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="400">
+                    <a href="#education">Educational Background</a>
+                </div>
+                <div class="link contact-btn" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="600">
+                    <a href="#contact">Contact Us</a> <!-- STRUCTURE: Styled contact button -->
+                    <!-- FUNCTION: Highlighted call-to-action in navigation -->
+                </div>
+            </div>
+            <i class="fa-solid fa-bars hamburg" onclick="hamburg()"></i>
+            <!-- STRUCTURE: Mobile menu trigger icon -->
+            <!-- FUNCTION: Click handler calls JavaScript to show mobile menu -->
+        </div>
+        <div class="dropdown">
+            <!-- STRUCTURE: Mobile dropdown menu (initially hidden) -->
+            <!-- FUNCTION: Full-screen navigation for mobile devices -->
+            <div class="links">
+                <!-- STRUCTURE: Vertical stack of navigation links -->
+                <!-- FUNCTION: Mobile-friendly single column layout -->
+                <a href="#home">Home</a>
+                <a href="#about">About Me</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="#contact">Contact Us</a>
+                <a href="#education">Educational Background</a>
+                <i class="fa-solid fa-xmark cancel" onclick="cancel()"></i>
+                <!-- STRUCTURE: Mobile menu close button -->
+                <!-- FUNCTION: Click handler calls JavaScript to hide mobile menu -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================================= -->
+    <!-- HOME SECTION - HERO/LANDING AREA -->
+    <!-- ============================================================================= -->
+    <section id="home">
+        <!-- STRUCTURE: Full-viewport section with unique ID -->
+        <!-- FUNCTION: Main landing area and navigation target -->
+        <div class="main-container">
+            <!-- STRUCTURE: Flexbox container for image and content -->
+            <!-- FUNCTION: Side-by-side layout on desktop, stacked on mobile -->
+            <div class="image" data-aos="zoom-in-right" data-aos-duration="2500">
+                <!-- STRUCTURE: Image container with long-duration animation -->
+                <!-- FUNCTION: Profile photo display with dramatic entrance -->
+                <img src="main1.png" alt="Laarni Nacario portrait">
+                <!-- STRUCTURE: Profile image with alt text -->
+                <!-- FUNCTION: Personal photo with accessibility description -->
+            </div>
+            <div class="content">
+                <!-- STRUCTURE: Text content area -->
+                <!-- FUNCTION: Personal introduction and call-to-action -->
+                <h1 data-aos="fade-left" data-aos-duration="1000" data-aos-delay="800">
+                    Laarni Nacario <span>| Student</span>
+                    <!-- STRUCTURE: Main heading with accent span -->
+                    <!-- FUNCTION: Name and title with colored separator -->
+                </h1>
+                <p data-aos="flip-up" data-aos-duration="1000" data-aos-delay="1000">
+                    <!-- STRUCTURE: Paragraph with flip animation -->
+                    <!-- FUNCTION: Personal bio description with engaging animation -->
+                    Welcome to my portfolio website! Here, you'll discover my projects, skills, 
+                    and creative journey as an IT student specializing in design and development. 
+                    Feel free to explore my work and see how I bring ideas to life through technology and creativity.
+                </p>
+                <div class="social-links" data-aos="flip-down" data-aos-duration="1000" data-aos-delay="1200">
+                    <!-- STRUCTURE: Social media icons container -->
+                    <!-- FUNCTION: External profile links with hover effects -->
+                    <a href="https://www.instagram.com/ziiielzn._/" target="_blank" rel="noopener">
+                        <!-- STRUCTURE: External link with security attributes -->
+                        <!-- FUNCTION: Opens in new tab with noopener for security -->
+                        <i class="fa-brands fa-square-instagram"></i> <!-- STRUCTURE: Font Awesome icon -->
+                        <!-- FUNCTION: Instagram brand icon as clickable link -->
+                    </a>
+                    <a href="https://www.facebook.com/ziiielzn" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-facebook"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/laarni-it/" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-linkedin"></i>
+                    </a>
+                    <a href="https://github.com/ziiielzn" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-github"></i>
+                    </a>
+                </div>
+                <div class="btn-group" data-aos="zoom-out-left" data-aos-duration="1000" data-aos-delay="1300">
+                    <!-- STRUCTURE: Button container with zoom animation -->
+                    <!-- FUNCTION: Groups related action buttons -->
+                    <button>Download CV</button> 
+                    <!-- STRUCTURE: Primary action button -->
+                    <!-- FUNCTION: CV download (requires href attribute for functionality) -->
+                    <button class="explore-btn" onclick="document.getElementById('about').scrollIntoView({behavior: 'smooth'})">
+                        Explore 
+                        <!-- STRUCTURE: Secondary button with inline JavaScript -->
+                        <!-- FUNCTION: Smooth scroll to about section using scrollIntoView API -->
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================================= -->
+    <!-- ABOUT SECTION - PERSONAL INTRODUCTION -->
+    <!-- ============================================================================= -->
+    <section id="about">
+        <!-- STRUCTURE: Content-focused section -->
+        <!-- FUNCTION: Detailed personal and professional information -->
+        <div class="content about-content" data-aos="fade-up" data-aos-duration="1000">
+            <!-- STRUCTURE: Centered content container -->
+            <!-- FUNCTION: Consistent width and padding for readable content -->
+            <h2>About Me</h2> <!-- STRUCTURE: Section heading -->
+            <!-- FUNCTION: Clear section identification and hierarchy -->
+            <div class="about-grid">
+                <!-- STRUCTURE: CSS Grid layout (2 columns desktop, 1 column mobile) -->
+                <!-- FUNCTION: Side-by-side photo and text on desktop -->
+                <div class="about-photo" data-aos="zoom-in" data-aos-duration="800" data-aos-delay="100">
+                    <img src="peewee.png" alt="Portrait of Laarni" />
+                    <!-- STRUCTURE: Secondary profile image -->
+                    <!-- FUNCTION: Casual/alternative personal photo -->
+                </div>
+                <div class="about-text" data-aos="fade-left" data-aos-duration="800" data-aos-delay="200">
+                    <!-- STRUCTURE: Text content column -->
+                    <!-- FUNCTION: Personal description and highlights -->
+                    <h3>Curious builder with a love for clean UI</h3>
+                    <!-- STRUCTURE: Personal tagline/subheading -->
+                    <!-- FUNCTION: Concise personal branding statement -->
+                    <p>
+                    <!-- STRUCTURE: Detailed biography paragraph -->
+                    <!-- FUNCTION: Comprehensive personal and professional background -->
+                    Hi! I'm Laarni Nacario, a student pursuing a Bachelor of Science in Information Technology. 
+                    I'm just starting my journey in web development and cybersecurity, learning how to build websites 
+                    and understand how to keep them secure. Although I'm still at the beginning, I'm eager to keep 
+                    learning, gain hands-on experience, and build a strong future in the tech industry.
+                    </p>
+                    <div class="about-highlights">
+                        <!-- STRUCTURE: CSS Grid card container (3 columns desktop) -->
+                        <!-- FUNCTION: Organized display of key personal attributes -->
+                        <div class="about-card">
+                            <!-- STRUCTURE: Individual highlight card -->
+                            <!-- FUNCTION: Self-contained information unit with icon and text -->
+                            <i class="fa-solid fa-code"></i> <!-- STRUCTURE: Descriptive icon -->
+                            <!-- FUNCTION: Visual representation of card category -->
+                            <div>
+                                <div class="label">Focus</div> <!-- STRUCTURE: Category label -->
+                                <!-- FUNCTION: Identifies the type of information -->
+                                <div class="value">Frontend, Prototyping, Micro-interactions</div>
+                                <!-- STRUCTURE: Detailed value/content -->
+                                <!-- FUNCTION: Specific information about the category -->
+                            </div>
+                        </div>
+                        <div class="about-card">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <div>
+                                <div class="label">Goal</div>
+                                <div class="value">Makapasa</div> <!-- CONTENT: Personal objective -->
+                            </div>
+                        </div>
+                        <div class="about-card">
+                            <i class="fa-solid fa-heart"></i>
+                            <div>
+                                <div class="label">Interests</div>
+                                <div class="value">Design systems, Accessibility, Mobile UI</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================================= -->
+    <!-- SKILLS SECTION - TECHNICAL AND PROFESSIONAL ABILITIES -->
+    <!-- ============================================================================= -->
+    <section id="skills">
+        <div class="main-container">
+            <div class="content" data-aos="fade-up" data-aos-duration="1000">
+                <h2>Skills</h2> <!-- STRUCTURE: Section title -->
+                <!-- FUNCTION: Clear section identification -->
+                <div class="skills-container">
+                    <!-- STRUCTURE: CSS Grid with 2 columns (desktop) -->
+                    <!-- FUNCTION: Organize skills into logical groups -->
+                    <div class="skills-group" data-aos="fade-up" data-aos-duration="800" data-aos-delay="0">
+                        <!-- STRUCTURE: Individual skill category container -->
+                        <!-- FUNCTION: Groups related skills with common heading -->
+                        <h3>Hard Skills</h3> <!-- STRUCTURE: Category heading -->
+                        <!-- FUNCTION: Identifies type of skills in this group -->
+                        <div class="skill">
+                            <!-- STRUCTURE: Individual skill item -->
+                            <!-- FUNCTION: Displays skill name and proficiency level -->
+                            <span class="skill-label">UI/UX Design</span>
+                            <!-- STRUCTURE: Skill name label -->
+                            <!-- FUNCTION: Identifies the specific skill -->
+                            <div class="skill-bar">
+                                <!-- STRUCTURE: Progress bar container -->
+                                <!-- FUNCTION: Visual background for proficiency indicator -->
+                                <span class="skill-fill" data-percent="50%"></span>
+                                <!-- STRUCTURE: Animated progress indicator -->
+                                <!-- FUNCTION: Fills to specified percentage via JavaScript animation -->
+                            </div>
+                        </div>
+                        <div class="skill">
+                            <span class="skill-label">Networking</span>
+                            <div class="skill-bar"><span class="skill-fill" data-percent="50%"></span></div>
+                        </div>
+                        <div class="skill">
+                            <span class="skill-label">Technical Writing Skills</span>
+                            <div class="skill-bar"><span class="skill-fill" data-percent="50%"></span></div>
+                        </div>
+                    </div>
+                    <div class="skills-group" data-aos="fade-up" data-aos-duration="800" data-aos-delay="100">
+                        <h3>Soft Skills</h3>
+                        <div class="skill">
+                            <span class="skill-label">Communication</span>
+                            <div class="skill-bar"><span class="skill-fill" data-percent="90%"></span></div>
+                        </div>
+                        <div class="skill">
+                            <span class="skill-label">Teamwork</span>
+                            <div class="skill-bar"><span class="skill-fill" data-percent="90%"></span></div>
+                        </div>
+                        <div class="skill">
+                            <span class="skill-label">Conflict Resolution</span>
+                            <div class="skill-bar"><span class="skill-fill" data-percent="90%"></span></div>
+                        </div>
+                        <div class="skill">
+                            <span class="skill-label">Work Ethic</span>
+                            <div class="skill-bar"><span class="skill-fill" data-percent="90%"></span></div>
+                        </div>
+                    </div>
+                    <div class="skills-group tools-group" data-aos="fade-up" data-aos-duration="800" data-aos-delay="200">
+                        <!-- STRUCTURE: Full-width grid item -->
+                        <!-- FUNCTION: Tools section spans both columns under skills -->
+                        <h3>Tools</h3>
+                        <div class="tools-logos">
+                            <!-- STRUCTURE: Flexbox container for tool icons -->
+                            <!-- FUNCTION: Horizontal row of development tool logos -->
+                            <i class="devicon-gitlab-plain colored" title="GitBucket"></i>
+                            <!-- STRUCTURE: Devicon tool icon with title attribute -->
+                            <!-- FUNCTION: Branded tool logo with hover tooltip -->
+                            <i class="devicon-github-original colored" title="GitHub"></i>
+                            <i class="devicon-figma-plain colored" title="Figma"></i>
+                            <i class="devicon-vscode-plain colored" title="VS Code"></i>
+                            <i class="devicon-expo-plain colored" title="Expo Go"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================================= -->
+    <!-- PROJECTS SECTION - PORTFOLIO WORK SHOWCASE -->
+    <!-- ============================================================================= -->
+    <section id="projects">
+        <div class="main-container">
+            <div class="content" data-aos="fade-up" data-aos-duration="1000">
+                <h2>Projects</h2>
+                <div class="projects-grid">
+                    <!-- STRUCTURE: CSS Grid with 3 columns (desktop), 1 column (mobile) -->
+                    <!-- FUNCTION: Responsive card layout for project display -->
+                    <div class="project-card" data-aos="zoom-in" data-aos-duration="800" data-aos-delay="0">
+                        <!-- STRUCTURE: Individual project card component -->
+                        <!-- FUNCTION: Self-contained project showcase unit -->
+                        <div class="project-thumb" data-preview="main.png">
+                            <!-- STRUCTURE: Image container with lightbox data attribute -->
+                            <!-- FUNCTION: Project screenshot with click-to-enlarge capability -->
+                            <img src="campus.png" alt="CSPC Campus Guide thumbnail">
+                            <!-- STRUCTURE: Project screenshot -->
+                            <!-- FUNCTION: Visual representation of the project -->
+                            <div class="project-overlay">
+                                <!-- STRUCTURE: Semi-transparent overlay -->
+                                <!-- FUNCTION: Reveals action buttons on hover -->
+                                <a class="btn-link" href="https://snack.expo.dev/@laanacario/cspc_campusguide" target="_blank" rel="noopener">
+                                    Open Live <!-- STRUCTURE: Action button text -->
+                                    <!-- FUNCTION: Direct link to live project demo -->
+                                </a>
+                            </div>
+                        </div>
+                        <div class="project-info">
+                            <!-- STRUCTURE: Text content area of card -->
+                            <!-- FUNCTION: Project description and details -->
+                            <h3>CSPC Campus Guide</h3> <!-- STRUCTURE: Project title -->
+                            <!-- FUNCTION: Clear project identification -->
+                            <p>This app serves as a campus guide for new students. It shows all buildings with pictures and Google Map links, and includes CSPC (Camarines Sur Polytechnic College) contact details. Pure UI/UX, no backend.</p>
+                            <!-- STRUCTURE: Project description -->
+                            <!-- FUNCTION: Detailed explanation of project purpose and features -->
+                        </div>
+                    </div>
+                    <div class="project-card" data-aos="zoom-in" data-aos-duration="800" data-aos-delay="0">
+                        <div class="project-thumb" data-preview="main.png">
+                            <img src="bicolandia.png" alt="CSPC Campus Guide thumbnail">
+                            <div class="project-overlay">
+                                <a class="btn-link" href="https://visitabicolandiablog.wordpress.com/" target="_blank" rel="noopener">Open Live</a>
+                            </div>
+                        </div>
+                        <div class="project-info">
+                            <h3>Visita Bicolandia</h3>
+                            <p>Visita Bicolandia is a travel blog that showcases the beauty and attractions of the Bicol Region in the Philippines. It highlights popular destinations, cultural experiences, and travel tips for exploring provinces like Albay, Camarines Sur, and Sorsogon.</p>
+                        </div>
+                    </div>
+                    <div class="project-card" data-aos="zoom-in" data-aos-duration="800" data-aos-delay="0">
+                        <div class="project-thumb" data-preview="main.png">
+                            <img src="cybertips.png" alt="CSPC Campus Guide thumbnail">
+                            <div class="project-overlay">
+                                <a class="btn-link" href="https://github.com/ziiielzn/Cybertips" target="_blank" rel="noopener">Open Live</a>
+                            </div>
+                        </div>
+                        <div class="project-info">
+                            <h3>Cybertips</h3>
+                            <p>CyberTips Learning Hub is an interactive platform that teaches users essential cybersecurity concepts with engaging lessons and a built-in progress tracker. Note: The website is not hosted; the link redirects to its GitHub repository for source files and project details.</p>
+                        </div>
+                    </div>
+                    <div class="project-card" data-aos="zoom-in" data-aos-duration="800" data-aos-delay="0">
+                        <div class="project-thumb" data-preview="main.png">
+                            <img src="nabua.png" alt="CSPC Campus Guide thumbnail">
+                            <div class="project-overlay">
+                                <a class="btn-link" href="https://www.figma.com/proto/aHPiaGZ5I95SczY8jhvevT/Transportation-App?node-id=2-33&t=xppSj7hC60oK38YK-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1" target="_blank" rel="noopener">Open Live</a>
+                            </div>
+                        </div>
+                        <div class="project-info">
+                            <h3>Nabua Express</h3>
+                            <p>Nabua Express is a wireframe prototype of a navigation app that allows users to pinpoint destinations and view possible routes, transportation options, fares, and estimated travel times.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================================= -->
+    <!-- EDUCATION SECTION - ACADEMIC BACKGROUND -->
+    <!-- ============================================================================= -->
+    <section id="education">
+        <div class="main-container">
+            <div class="content" data-aos="fade-up" data-aos-duration="1000">
+                <h2>Educational Background</h2>
+                <div class="edu-stack">
+                    <!-- STRUCTURE: Vertical stack layout -->
+                    <!-- FUNCTION: Chronological education timeline -->
+                    <div class="edu-group" data-aos="fade-up" data-aos-duration="700" data-aos-delay="100">
+                        <!-- STRUCTURE: Individual education entry -->
+                        <!-- FUNCTION: Groups year label with education details -->
+                        <div class="edu-year">2010 – 2017</div>
+                        <!-- STRUCTURE: Sticky year indicator -->
+                        <!-- FUNCTION: Remains visible while scrolling through education entries -->
+                        <div class="edu-card">
+                            <!-- STRUCTURE: Education details card -->
+                            <!-- FUNCTION: Consistent formatting for education information -->
+                            <div class="edu-course">Elementary</div>
+                            <!-- STRUCTURE: Education level -->
+                            <!-- FUNCTION: Identifies the type of education -->
+                            <div class="edu-school">Sto.Nino Elementary School</div>
+                            <!-- STRUCTURE: Institution name -->
+                            <!-- FUNCTION: Specific school or university -->
+                            <div class="edu-address">Iriga City, Camarines Sur</div>
+                            <!-- STRUCTURE: Location information -->
+                            <!-- FUNCTION: Geographical context for education -->
+                        </div>
+                    </div>
+                    <div class="edu-group" data-aos="fade-up" data-aos-duration="700" data-aos-delay="200">
+                        <div class="edu-year">2017 – 2021</div>
+                        <div class="edu-card">
+                            <div class="edu-course">Junior High School</div>
+                            <div class="edu-school">Sto.Nino National High School</div>
+                            <div class="edu-address">Iriga City, Camarines Sur</div>
+                        </div>
+                    </div>
+                    <div class="edu-group" data-aos="fade-up" data-aos-duration="700" data-aos-delay="300">
+                        <div class="edu-year">2021 – 2023</div>
+                        <div class="edu-card">
+                            <div class="edu-course">Senior High School</div>
+                            <div class="edu-school">AMA Computer Learning Center</div>
+                            <div class="edu-school">Humanities and Social Sciences (HUMSS)</div>
+                            <!-- STRUCTURE: Additional detail line -->
+                            <!-- FUNCTION: Specific program or specialization -->
+                            <div class="edu-address">Iriga City, Camarines Sur</div>
+                        </div>
+                    </div>
+                    <div class="edu-group" data-aos="fade-up" data-aos-duration="700" data-aos-delay="400">
+                        <div class="edu-year">2023 – Present</div>
+                        <div class="edu-card">
+                            <div class="edu-course">College</div>
+                            <div class="edu-school">Camarines Sur Polytechnic College</div>
+                            <div class="edu-school">Bachelor of Science in Information Technology</div>
+                            <div class="edu-address">Nabua, Camarines Sur</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================================= -->
+    <!-- LIGHTBOX MODAL - IMAGE PREVIEW OVERLAY -->
+    <!-- ============================================================================= -->
+    <div class="lightbox" id="lightbox">
+        <!-- STRUCTURE: Fixed position modal overlay -->
+        <!-- FUNCTION: Full-screen image preview that dims background -->
+        <span class="close" id="lightboxClose">✕</span>
+        <!-- STRUCTURE: Close button for lightbox -->
+        <!-- FUNCTION: Click to close the image preview modal -->
+        <img id="lightboxImg" src="" alt="Preview">
+        <!-- STRUCTURE: Dynamic image container -->
+        <!-- FUNCTION: Displays enlarged project images (src set by JavaScript) -->
+    </div>
+
+    <!-- ============================================================================= -->
+    <!-- CONTACT SECTION - CONTACT INFORMATION AND FORM -->
+    <!-- ============================================================================= -->
+    <section id="contact">
+        <div class="main-container">
+            <div class="content" data-aos="fade-up" data-aos-duration="1000">
+                <h2>Contact</h2>
+                <?php if ($contactStatus === 'success'): ?>
+                    <!-- STRUCTURE: Conditional success message -->
+                    <!-- FUNCTION: Displays when form is successfully submitted -->
+                    <div class="contact-alert success">Thank you! Your message has been sent.</div>
+                <?php elseif ($contactStatus === 'error'): ?>
+                    <!-- STRUCTURE: Conditional error message -->
+                    <!-- FUNCTION: Displays when email sending fails -->
+                    <div class="contact-alert error">Sorry, something went wrong. Please try again later.</div>
+                <?php elseif ($contactStatus === 'invalid'): ?>
+                    <!-- STRUCTURE: Conditional validation message -->
+                    <!-- FUNCTION: Displays when form validation fails -->
+                    <div class="contact-alert error">Please fill in all fields with a valid email.</div>
+                <?php endif; ?>
+                <div class="contact-grid">
+                    <!-- STRUCTURE: CSS Grid with 2 equal columns -->
+                    <!-- FUNCTION: Side-by-side contact info and contact form -->
+                    <div class="contact-details contact-card" data-aos="fade-right" data-aos-duration="800">
+                        <!-- STRUCTURE: Contact information panel -->
+                        <!-- FUNCTION: Displays personal contact methods and details -->
+                        <h3>Get in touch</h3> <!-- STRUCTURE: Panel heading -->
+                        <!-- FUNCTION: Identifies the purpose of this section -->
+                        <p class="contact-item">
+                            <!-- STRUCTURE: Individual contact item -->
+                            <!-- FUNCTION: Consistent formatting for contact methods -->
+                            <i class="fa-solid fa-envelope"></i> <!-- STRUCTURE: Method icon -->
+                            <!-- FUNCTION: Visual identifier for contact type -->
+                            <span class="label">Email</span> <!-- STRUCTURE: Method label -->
+                            <!-- FUNCTION: Text description of contact method -->
+                            <span class="value">laarniznacario97@example.com</span>
+                            <!-- STRUCTURE: Contact information -->
+                            <!-- FUNCTION: Actual email address for contact -->
+                        </p>
+                        <p class="contact-item">
+                            <i class="fa-solid fa-phone"></i>
+                            <span class="label">Phone</span>
+                            <span class="value">+63 9123 456 7890</span>
+                        </p>
+                        <p class="contact-item">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span class="label">Location</span>
+                            <span class="value">Iriga City, Camarines Sur</span>
+                        </p>
+                        <div class="contact-socials">
+                            <!-- STRUCTURE: Social media links container -->
+                            <!-- FUNCTION: Alternative contact methods via social platforms -->
+                            <a href="https://www.facebook.com/ziiielzn" aria-label="Facebook">
+                                <!-- STRUCTURE: Social media link with accessibility attribute -->
+                                <!-- FUNCTION: Screen reader description for icon link -->
+                                <i class="fa-brands fa-facebook"></i>
+                            </a>
+                            <a href="https://www.linkedin.com/in/laarni-it/" aria-label="LinkedIn">
+                                <i class="fa-brands fa-linkedin"></i>
+                            </a>
+                            <a href="https://www.instagram.com/ziiielzn._/" aria-label="Instagram">
+                                <i class="fa-brands fa-instagram"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <form class="contact-form" method="post" action="#contact">
+                        <!-- STRUCTURE: HTML form element -->
+                        <!-- FUNCTION: Collects and submits user message data -->
+                        <input type="hidden" name="contact_form" value="1">
+                        <!-- STRUCTURE: Hidden form identifier -->
+                        <!-- FUNCTION: Tells PHP this is a contact form submission -->
+                        <div class="form-row">
+                            <!-- STRUCTURE: Form field container -->
+                            <!-- FUNCTION: Consistent spacing and styling for form inputs -->
+                            <input type="text" name="name" placeholder="Your Name" required>
+                            <!-- STRUCTURE: Text input field -->
+                            <!-- FUNCTION: Collects user's name with validation requirement -->
+                        </div>
+                        <div class="form-row">
+                            <input type="email" name="email" placeholder="Your Email" required>
+                            <!-- STRUCTURE: Email input field -->
+                            <!-- FUNCTION: Collects user's email with built-in validation -->
+                        </div>
+                        <div class="form-row">
+                            <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+                            <!-- STRUCTURE: Multi-line text area -->
+                            <!-- FUNCTION: Collects user's message with specified height -->
+                        </div>
+                        <button type="submit">Send Message</button>
+                        <!-- STRUCTURE: Form submission button -->
+                        <!-- FUNCTION: Triggers PHP form processing on click -->
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================================= -->
+    <!-- JAVASCRIPT LIBRARIES AND INITIALIZATION -->
+    <!-- ============================================================================= -->
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <!-- STRUCTURE: External JavaScript library -->
+    <!-- FUNCTION: Provides Animate On Scroll functionality -->
+    <script>
+        // STRUCTURE: AOS library initialization
+        // FUNCTION: Activates scroll animations with custom configuration
+        AOS.init({offset:0}); // CONFIG: Trigger animations when element hits viewport top
+    </script>
+
+    <!-- ============================================================================= -->
+    <!-- CUSTOM JAVASCRIPT FUNCTIONS -->
+    <!-- ============================================================================= -->
+
+    <style>
+        /* STRUCTURE: Inline CSS for cursor trail */
+        /* FUNCTION: Creates visual effect of dots following mouse movement */
+        .trail-dot{ 
+            position: fixed; 
+            width:10px; 
+            height:10px; 
+            border-radius:50%; 
+            pointer-events:none; 
+            z-index:0; 
+            background: rgba(255,255,255,0.7); 
+            box-shadow: 0 0 10px rgba(88,166,255,0.6); 
+        }
+        /* STRUCTURE: Z-index positioning for sections */
+        /* FUNCTION: Ensures content appears above cursor trail */
+        section, .lightbox { position: relative; z-index: 1; }
+    </style>
+
+    <script>
+        // =============================================================================
+        // MOBILE NAVIGATION FUNCTIONS
+        // =============================================================================
+
+        /**
+         * HAMBURG() - Opens mobile dropdown menu
+         * STRUCTURE: Simple DOM manipulation function
+         * FUNCTION: Changes CSS transform to slide menu into view
+         * HOW IT WORKS: 
+         * 1. Selects dropdown element using querySelector
+         * 2. Modifies style.transform property
+         * 3. Changes from translateY(-500px) [hidden] to translateY(0px) [visible]
+         */
+        function hamburg(){
+            const navbar = document.querySelector(".dropdown")
+            navbar.style.transform = "translateY(0px)"
+        }
+
+        /**
+         * CANCEL() - Closes mobile dropdown menu
+         * STRUCTURE: Mirror function to hamburg()
+         * FUNCTION: Reverses transform to hide menu
+         * HOW IT WORKS:
+         * 1. Same element selection as hamburg()
+         * 2. Resets transform to original hidden position
+         * 3. Slides menu back above viewport
+         */
+        function cancel(){
+            const navbar = document.querySelector(".dropdown")
+            navbar.style.transform = "translateY(-500px)"
+        }
+    </script>
+
+    <script>
+        // =============================================================================
+        // SKILL BARS ANIMATION SYSTEM
+        // =============================================================================
+
+        /**
+         * FILLSKILLBARS() - Animates skill progress bars
+         * STRUCTURE: DOM manipulation with attribute reading
+         * FUNCTION: Expands skill bars to their specified percentages
+         * HOW IT WORKS:
+         * 1. Selects all skill-fill elements within skills section
+         * 2. Reads data-percent attribute from each element
+         * 3. Sets CSS width property to trigger CSS transition animation
+         * 4. CSS handles the smooth 1.2s ease-out animation
+         */
+        function fillSkillBars(){
+            document.querySelectorAll('#skills .skill-fill').forEach(el => {
+                const pct = el.getAttribute('data-percent') || '0%';
+                el.style.width = pct;
+            });
+        }
+
+        /**
+         * INTERSECTION OBSERVER - Skill bars trigger
+         * STRUCTURE: Modern browser API for visibility detection
+         * FUNCTION: Animates skill bars when skills section becomes visible
+         * HOW IT WORKS:
+         * 1. Creates IntersectionObserver instance
+         * 2. Observes skills section element
+         * 3. Calls fillSkillBars() when section is 30% visible
+         * 4. Disconnects observer to prevent repeated animations
+         */
+        const skillsSection = document.querySelector('#skills');
+        if('IntersectionObserver' in window && skillsSection){
+            const skillObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting){
+                        fillSkillBars();
+                        obs.disconnect(); // STRUCTURE: Observer cleanup
+                        // FUNCTION: Prevents re-animation if user scrolls away and back
+                    }
+                });
+            }, { threshold: 0.3 }); // CONFIG: Trigger when 30% of element is visible
+            skillObserver.observe(skillsSection);
+        } else {
+            // STRUCTURE: Fallback for older browsers
+            // FUNCTION: Animates skill bars after page load if IntersectionObserver not supported
+            window.addEventListener('load', () => setTimeout(fillSkillBars, 300));
+        }
+    </script>
+
+    <script>
+        // =============================================================================
+        // MOBILE MENU AUTO-CLOSE
+        // =============================================================================
+
+        /**
+         * MOBILE MENU AUTO-CLOSE - Event listener setup
+         * STRUCTURE: DOM event listener attachment
+         * FUNCTION: Closes mobile menu when any menu link is clicked
+         * HOW IT WORKS:
+         * 1. Selects all links in mobile dropdown menu
+         * 2. Adds click event listener to each link
+         * 3. When clicked, calls cancel() function to hide menu
+         * 4. Provides better mobile UX by auto-closing after navigation
+         */
+        document.querySelectorAll('.dropdown .links a').forEach(a => {
+            a.addEventListener('click', () => {
+                const navbar = document.querySelector('.dropdown');
+                navbar.style.transform = 'translateY(-500px)';
+            });
+        });
+    </script>
+
+    <script>
+        // =============================================================================
+        // SCROLLSPY NAVIGATION HIGHLIGHTING
+        // =============================================================================
+
+        /**
+         * SCROLLSPY SYSTEM - Immediately Invoked Function Expression (IIFE)
+         * STRUCTURE: Self-executing function for scope isolation
+         * FUNCTION: Highlights active nav link based on visible section
+         * HOW IT WORKS:
+         * 1. Creates mapping between section IDs and navigation links
+         * 2. Uses IntersectionObserver to detect visible sections
+         * 3. Updates active class on corresponding navigation links
+         * 4. Also handles click events for manual navigation
+         */
+        (function(){
+            // STRUCTURE: Section ID array for observation
+            // FUNCTION: Defines which sections to watch for visibility
+            const sectionIds = ['home','about','skills','projects','education','contact'];
+            const links = Array.from(document.querySelectorAll('nav .links a, .dropdown .links a'));
+            const idToLinks = new Map(); // STRUCTURE: Data structure for link mapping
+            
+            // STRUCTURE: Link-to-section mapping creation
+            // FUNCTION: Creates relationship between section IDs and their nav links
+            links.forEach(a => {
+                const hash = a.getAttribute('href') || '';
+                if(hash.startsWith('#')){
+                    const id = hash.slice(1);
+                    if(!idToLinks.has(id)) idToLinks.set(id, []);
+                    idToLinks.get(id).push(a);
+                }
+            });
+            
+            /**
+             * SETACTIVE() - Active link management
+             * STRUCTURE: Class manipulation function
+             * FUNCTION: Updates active states on navigation links
+             * HOW IT WORKS:
+             * 1. Removes 'active' class from all navigation links
+             * 2. Adds 'active' class to links corresponding to visible section
+             * 3. Uses the idToLinks map to find relevant links
+             */
+            function setActive(id){
+                links.forEach(a => a.classList.remove('active'));
+                (idToLinks.get(id) || []).forEach(a => a.classList.add('active'));
+            }
+            
+            // STRUCTURE: IntersectionObserver configuration
+            // FUNCTION: Watches for section visibility with custom thresholds
+            const observer = new IntersectionObserver((entries) => {
+                let top = null; // STRUCTURE: Most visible section tracker
+                entries.forEach(e => {
+                    if(e.isIntersecting){
+                        if(top === null || e.intersectionRatio > top.intersectionRatio){ 
+                            top = e; // STRUCTURE: Section comparison logic
+                            // FUNCTION: Finds the section with highest visibility percentage
+                        }
+                    }
+                });
+                if(top && top.target && top.target.id){ setActive(top.target.id); }
+            }, { 
+                rootMargin: '-20% 0px -70% 0px', // CONFIG: Custom viewport thresholds
+                threshold: [0.25, 0.5, 0.75] // CONFIG: Multiple visibility trigger points
+            });
+            
+            // STRUCTURE: Observer activation for all sections
+            // FUNCTION: Starts watching all defined sections for visibility changes
+            sectionIds.forEach(id => { 
+                const el = document.getElementById(id); 
+                if(el) observer.observe(el); 
+            });
+            
+            // STRUCTURE: Click event handlers for manual navigation
+            // FUNCTION: Also updates active state when user clicks nav links
+            links.forEach(a => a.addEventListener('click', () => {
+                const hash = a.getAttribute('href') || '';
+                if(hash.startsWith('#')) setActive(hash.slice(1));
+            }));
+        })();
+    </script>
+
+    <script>
+        // =============================================================================
+        // PROJECT LIGHTBOX SYSTEM
+        // =============================================================================
+
+        /**
+         * LIGHTBOX SYSTEM - Immediately Invoked Function Expression (IIFE)
+         * STRUCTURE: Self-contained lightbox functionality
+         * FUNCTION: Modal image preview for project thumbnails
+         * HOW IT WORKS:
+         * 1. Sets up event listeners for project images and preview buttons
+         * 2. Opens lightbox with clicked image
+         * 3. Provides multiple close methods (X button, overlay click, Escape key)
+         */
+        (function(){
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightboxImg');
+            const close = document.getElementById('lightboxClose');
+            
+            /**
+             * OPENLIGHTBOX() - Lightbox display function
+             * STRUCTURE: DOM manipulation and class addition
+             * FUNCTION: Shows lightbox modal with specified image
+             * HOW IT WORKS:
+             * 1. Sets image source to the clicked project image
+             * 2. Adds 'open' class to make lightbox visible
+             * 3. CSS handles the fade-in animation and backdrop
+             */
+            function openLightbox(src){ 
+                img.src = src; 
+                lightbox.classList.add('open'); 
+            }
+            
+            /**
+             * CLOSELIGHTBOX() - Lightbox hide function
+             * STRUCTURE: DOM manipulation and class removal
+             * FUNCTION: Hides lightbox and clears displayed image
+             * HOW IT WORKS:
+             * 1. Removes 'open' class to hide lightbox
+             * 2. Clears image source to free memory
+             * 3. CSS handles the fade-out animation
+             */
+            function closeLightbox(){ 
+                lightbox.classList.remove('open'); 
+                img.src = ''; 
+            }
+            
+            // STRUCTURE: Lightbox trigger event listeners
+            // FUNCTION: Attaches click handlers to all project preview elements
+            document.querySelectorAll('.project-thumb .btn-preview, .project-thumb img').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const card = e.currentTarget.closest('.project-thumb');
+                    const src = card?.getAttribute('data-preview') || card?.querySelector('img')?.src;
+                    if(src) openLightbox(src);
+                });
+            });
+            
+            // STRUCTURE: Lightbox close event listeners
+            // FUNCTION: Multiple ways to close the lightbox for better UX
+            close.addEventListener('click', closeLightbox); // X button click
+            lightbox.addEventListener('click', (e) => { if(e.target === lightbox) closeLightbox(); }); // Overlay click
+            document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeLightbox(); }); // Escape key press
+        })();
+    </script>
+
+    <script>
+        // =============================================================================
+        // TYPEWRITER ANIMATION SYSTEM
+        // =============================================================================
+
+        /**
+         * TYPEWRITER EFFECT - Cycling text animation
+         * STRUCTURE: Recursive function with timing control
+         * FUNCTION: Types out words character by character with backspacing
+         * HOW IT WORKS:
+         * 1. Cycles through array of words (Developer, UI/UX Designer, Leader)
+         * 2. Types characters one by one with setTimeout delays
+         * 3. When word is complete, pauses then backspaces
+         * 4. Repeats infinitely with next word in sequence
+         */
+        const words = ["Developer","UI/UX Designer","Leader"];
+        const twEl = document.getElementById("tw");
+        let wordIndex = 0;
+        let charCount = 0;
+        let deleting = false; // STRUCTURE: Animation state flag
+
+        /**
+         * TYPETICK() - Main animation loop
+         * STRUCTURE: Recursive self-calling function
+         * FUNCTION: Controls character-by-character typing and deleting
+         * HOW IT WORKS:
+         * 1. Checks current animation state (typing or deleting)
+         * 2. Updates text content by one character
+         * 3. Sets timeout for next animation frame
+         * 4. Handles state transitions between typing and deleting
+         */
+        function typeTick(){
+            const current = words[wordIndex];
+            
+            if(!deleting){
+                // STRUCTURE: Typing phase logic
+                // FUNCTION: Adds one character at a time to current word
+                charCount++;
+                twEl.textContent = current.slice(0, charCount);
+                
+                if(charCount === current.length){
+                    setTimeout(()=>{ deleting = true; }, 800); // STRUCTURE: Completion pause
+                    // FUNCTION: Waits 800ms before starting delete animation
+                }
+            } else {
+                // STRUCTURE: Deleting phase logic
+                // FUNCTION: Removes one character at a time from current word
+                charCount--;
+                twEl.textContent = current.slice(0, charCount);
+                
+                if(charCount === 0){
+                    deleting = false;
+                    wordIndex = (wordIndex + 1) % words.length; // STRUCTURE: Word cycling
+                    // FUNCTION: Moves to next word, loops back to start when reaching end
+                }
+            }
+            
+            const delay = deleting ? 60 : 100; // STRUCTURE: Animation speed control
+            // FUNCTION: Faster backspacing (60ms) than typing (100ms) for better rhythm
+            setTimeout(typeTick, delay);
+        }
+        typeTick(); // STRUCTURE: Animation initialization
+        // FUNCTION: Starts the infinite typewriter animation loop
+    </script>
+
+    <script>
+        // =============================================================================
+        // CURSOR TRAIL ANIMATION SYSTEM
+        // =============================================================================
+
+        /**
+         * CURSOR TRAIL - Mouse movement visual effect
+         * STRUCTURE: Dynamic element creation and animation loop
+         * FUNCTION: Creates trailing dots that follow cursor with smooth easing
+         * HOW IT WORKS:
+         * 1. Creates multiple dot elements and stores them in array
+         * 2. Tracks mouse position with mousemove event
+         * 3. Uses requestAnimationFrame for smooth 60fps animation
+         * 4. Each dot follows the previous one with easing for trail effect
+         */
+        (function(){
+            const maxDots = 12; // STRUCTURE: Trail length configuration
+            // FUNCTION: Number of dots in the cursor trail
+            const dots = [];
+            
+            /**
+             * CREATEDOT() - Dot element factory
+             * STRUCTURE: DOM element creation and styling
+             * FUNCTION: Creates and returns a styled trail dot element
+             * HOW IT WORKS:
+             * 1. Creates div element with trail-dot class
+             * 2. Appends to document body
+             * 3. Returns reference for position manipulation
+             */
+            function createDot(){
+                const d = document.createElement('div');
+                d.className = 'trail-dot';
+                document.body.appendChild(d);
+                return d;
+            }
+            
+            // STRUCTURE: Dot array population
+            // FUNCTION: Creates all trail dots upfront for performance
+            for(let i=0;i<maxDots;i++){ dots.push(createDot()); }
+            
+            let mouseX = 0, mouseY = 0; // STRUCTURE: Mouse position tracking
+            let raf = null; // STRUCTURE: Animation frame reference
+            const positions = Array.from({length:maxDots}, () => ({x:0,y:0}));
+            // STRUCTURE: Position history array
+            // FUNCTION: Stores historical positions for each dot in trail
+            
+            /**
+             * ANIMATE() - Main animation loop
+             * STRUCTURE: requestAnimationFrame recursive function
+             * FUNCTION: Updates dot positions with smooth following behavior
+             * HOW IT WORKS:
+             * 1. First dot follows cursor directly with easing (0.25 factor)
+             * 2. Each subsequent dot follows the previous dot in trail
+             * 3. Updates CSS transform for position and opacity for fade effect
+             * 4. Continues looping while mouse is moving
+             */
+            function animate(){
+                positions[0].x += (mouseX - positions[0].x) * 0.25; // STRUCTURE: Easing calculation
+                positions[0].y += (mouseY - positions[0].y) * 0.25; // FUNCTION: Smooth following motion
+                
+                for(let i=1;i<maxDots;i++){
+                    positions[i].x += (positions[i-1].x - positions[i].x) * 0.25;
+                    positions[i].y += (positions[i-1].y - positions[i].y) * 0.25;
+                }
+                
+                dots.forEach((d,i) => {
+                    const p = positions[i];
+                    d.style.transform = `translate(${p.x-5}px, ${p.y-5}px)`; // STRUCTURE: Position update
+                    d.style.opacity = String(1 - i/maxDots); // STRUCTURE: Opacity gradient
+                    // FUNCTION: Makes trailing dots gradually fade out
+                });
+                
+                raf = requestAnimationFrame(animate); // STRUCTURE: Animation loop continuation
+            }
+            
+            // STRUCTURE: Mouse movement event listener
+            // FUNCTION: Tracks cursor position and starts/stops animation
+            window.addEventListener('mousemove', e => { 
+                mouseX = e.clientX; 
+                mouseY = e.clientY; 
+                if(!raf) raf = requestAnimationFrame(animate); // FUNCTION: Start animation on first move
+            });
+            
+            // STRUCTURE: Mouse leave event listener
+            // FUNCTION: Stops animation and hides dots when cursor leaves window
+            window.addEventListener('mouseleave', () => { 
+                cancelAnimationFrame(raf); 
+                raf = null; 
+                dots.forEach(d => d.style.opacity = '0'); // FUNCTION: Hide all dots
+            });
+        })();
+    </script>
+
+    <!-- ============================================================================= -->
+    <!-- FOOTER - SITE INFORMATION -->
+    <!-- ============================================================================= -->
+    <footer>
+        <!-- STRUCTURE: Site footer section -->
+        <!-- FUNCTION: Displays copyright and legal information -->
+        <div class="footer-content">
+            <!-- STRUCTURE: Footer content container -->
+            <!-- FUNCTION: Centers and constrains footer content width -->
+            <p>&copy; Laarni Nacario. All Rights Reserved.</p>
+            <!-- STRUCTURE: Copyright text -->
+            <!-- FUNCTION: Legal protection and brand statement -->
+        </div>
+    </footer>
+</body>
+</html>
